@@ -1,0 +1,57 @@
+{
+    "name": "map01",
+    "mapMatrix": [
+            [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1],
+            [1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+            [1, 0, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1],
+            [1, 1, 0, 1, 1, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1],
+            [1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1],
+            [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1],
+            [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1],
+            [1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1],
+            [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+        ],
+    "background": "/assets/background.png",
+    "playerStart": {
+        "tileX": 2,
+        "tileY": 5
+    },
+    "elements": [
+        {
+            "type": "tree",
+            "tileX": 1,
+            "tileY": 1,
+            "width": 1,
+            "height": 1,
+            "walkable": false,
+            "image": "/assets/tree.png"
+        },
+        {
+            "type": "tree",
+            "tileX": 2,
+            "tileY": 1,
+            "width": 1,
+            "height": 1,
+            "walkable": false,
+            "image": "/assets/tree.png"
+        },
+        {
+            "type": "tree",
+            "tileX": 9,
+            "tileY": 1,
+            "width": 1,
+            "height": 1,
+            "walkable": false,
+            "image": "/assets/tree.png"
+        },
+        {
+            "type": "tree",
+            "tileX": 10,
+            "tileY": 1,
+            "width": 1,
+            "height": 1,
+            "walkable": false,
+            "image": "/assets/tree.png"
+        }
+    ]
+}
