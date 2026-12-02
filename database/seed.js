@@ -1,0 +1,45 @@
+require('dotenv').config();
+const { sequelize, GameMap, Portal, CreatureSpecies, Item } = require('../src/models');
+const matrix = [
+ [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+ [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1],
+ [1,0,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1],
+ [1,1,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,1],
+ [1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1],
+ [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1],
+ [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1],
+ [1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1],
+ [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+];
+const initialMatrix = [
+ [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1],
+ [1,0,0,0,0,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1],
+ [1,0,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,0,1],
+ [1,1,0,1,1,0,0,0,1,0,0,0,0,0,0,0,0,0,1,1],
+ [1,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1],
+ [1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1],
+ [1,2,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1],
+ [1,3,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,1,1],
+ [1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1,1]
+];
+const maps = [
+ ['map01','Pueblo Inicial','Zona segura de inicio',1],['map02','Ruta 01','Pradera de los primeros encuentros',1],['map03','Bosque Antiguo','Un bosque de criaturas',2],['map04','Lago Esmeralda','Zona acuática',3],['map05','Cueva Rocosa','Una cueva de acceso restringido',4],['map06','Pueblo Norte','Localidad avanzada',5]
+];
+const species = [
+ ['Lumino','Luz',34,9,5],['Bramblet','Planta',40,8,8],['Cindercub','Fuego',32,12,4],['Aquaff','Agua',38,9,7],['Voltkit','Electrico',30,13,4],['Mossback','Planta',48,8,11],['Pebblit','Tierra',42,10,9],['Frostfin','Hielo',35,11,6],['Noctowl','Sombra',36,12,5],['Emberox','Fuego',45,14,8],['Shellbit','Agua',50,8,13],['Thornox','Planta',46,13,9],['Zephyra','Aire',33,14,5],['Glacieron','Hielo',52,13,11],['Draklet','Dragon',44,15,9],['Shadewisp','Sombra',37,14,6],['Terrapup','Tierra',48,10,12],['Solara','Luz',42,15,8],['Aquarion','Agua',55,14,12],['Pyronix','Fuego',50,17,10]
+];
+(async()=>{try{await sequelize.authenticate();
+ for(const [id,name,description,minLevel] of maps){const isStart=id==='map01';await GameMap.findOrCreate({where:{id},defaults:{name,description,minLevel,mapMatrix:isStart?initialMatrix:matrix,background:`${process.env.ASSET_BASE_URL||'http://localhost:5173'}/src/assets/background.png`,playerStart:{tileX:2,tileY:5},elements:isStart?[{type:'tree',tileX:1,tileY:5,width:1,height:1,image:`${process.env.ASSET_BASE_URL||'http://localhost:5173'}/src/assets/tree.png`}]:[]}})}
+ const portalDefs=[
+ ['portal01','map01',17,5,'map02',1,5,1,'Ruta 01'],['portal01_return','map02',1,5,'map01',2,5,1,'Pueblo Inicial'],
+ ['portal02','map02',17,5,'map03',1,5,2,'Bosque Antiguo'],['portal02_return','map03',1,5,'map02',2,5,1,'Ruta 01'],
+ ['portal03','map03',17,5,'map04',1,5,3,'Lago Esmeralda'],['portal03_return','map04',1,5,'map03',2,5,2,'Bosque Antiguo'],
+ ['portal04','map04',17,5,'map05',1,5,4,'Cueva Rocosa'],['portal04_return','map05',1,5,'map04',2,5,3,'Lago Esmeralda'],
+ ['portal05','map05',17,5,'map06',1,5,5,'Pueblo Norte'],['portal05_return','map06',1,5,'map05',2,5,4,'Cueva Rocosa']
+];
+ for(const p of portalDefs){const [id,sourceMapId,tileX,tileY,destinationMapId,destinationX,destinationY,requiredLevel,label]=p;await Portal.findOrCreate({where:{id},defaults:{sourceMapId,tileX,tileY,destinationMapId,destinationX,destinationY,requiredLevel,label}})}
+ for(const [name,type,baseHealth,baseAttack,baseDefense] of species){await CreatureSpecies.findOrCreate({where:{name},defaults:{type,baseHealth,baseAttack,baseDefense,description:`Criatura de tipo ${type}.`}})}
+ const items=[['capture_orb','Orbe de captura','Permite intentar capturar una criatura.','capture',0,25],['super_orb','Orbe superior','Mejora la probabilidad de captura.','capture',20,60],['potion','Poción','Recupera 30 puntos de salud.','healing',30,15],['mega_potion','Superpoción','Recupera 70 puntos de salud.','healing',70,40]];
+ for(const [code,name,description,type,power,price] of items) await Item.findOrCreate({where:{code},defaults:{name,description,type,power,price}});
+ console.log('Datos iniciales cargados.');process.exit(0);
+}catch(e){console.error(e);process.exit(1)}})();
