@@ -1,5 +1,5 @@
 {
-  "name": "gamehub-rpg-backend",
+  "name": "nexus-backend",
   "version": "1.0.0",
   "description": "API REST RPG de exploracion, captura y combate por turnos",
   "main": "server.js",
