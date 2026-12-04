@@ -1,25 +1,41 @@
-const { DataTypes } = require('sequelize');
+
 const sequelize = require('../config/database');
-const User = sequelize.define('User', { id: { type: DataTypes.INTEGER.UNSIGNED, primaryKey: true, autoIncrement: true }, email: { type: DataTypes.STRING(160), allowNull: false, unique: true, validate: { isEmail: true } }, passwordHash: { type: DataTypes.STRING(255), allowNull: false, field: 'password_hash' }, active: { type: DataTypes.BOOLEAN, defaultValue: true } });
-const Player = sequelize.define('Player', { id: { type: DataTypes.INTEGER.UNSIGNED, primaryKey: true, autoIncrement: true }, userId: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, unique: true, field: 'user_id' }, name: { type: DataTypes.STRING(40), allowNull: false }, level: { type: DataTypes.INTEGER.UNSIGNED, defaultValue: 1 }, experience: { type: DataTypes.INTEGER.UNSIGNED, defaultValue: 0 }, health: { type: DataTypes.INTEGER.UNSIGNED, defaultValue: 100 }, maxHealth: { type: DataTypes.INTEGER.UNSIGNED, defaultValue: 100, field: 'max_health' }, skin: { type: DataTypes.STRING(60), defaultValue: 'hero0' }, money: { type: DataTypes.INTEGER.UNSIGNED, defaultValue: 100 }, currentMapId: { type: DataTypes.STRING(40), allowNull: false, defaultValue: 'map01', field: 'current_map_id' }, tileX: { type: DataTypes.INTEGER, defaultValue: 2, field: 'tile_x' }, tileY: { type: DataTypes.INTEGER, defaultValue: 5, field: 'tile_y' } });
-const GameMap = sequelize.define('GameMap', { id: { type: DataTypes.STRING(40), primaryKey: true }, name: { type: DataTypes.STRING(80), allowNull: false }, mapMatrix: { type: DataTypes.JSON, allowNull: false, field: 'map_matrix' }, background: { type: DataTypes.STRING(500), allowNull: true }, playerStart: { type: DataTypes.JSON, allowNull: false, field: 'player_start' }, elements: { type: DataTypes.JSON, allowNull: false, defaultValue: [] }, description: { type: DataTypes.TEXT, allowNull: true }, minLevel: { type: DataTypes.INTEGER.UNSIGNED, defaultValue: 1, field: 'min_level' }, active: { type: DataTypes.BOOLEAN, defaultValue: true } });
-const Portal = sequelize.define('Portal', { id: { type: DataTypes.STRING(50), primaryKey: true }, sourceMapId: { type: DataTypes.STRING(40), allowNull: false, field: 'source_map_id' }, tileX: { type: DataTypes.INTEGER, allowNull: false, field: 'tile_x' }, tileY: { type: DataTypes.INTEGER, allowNull: false, field: 'tile_y' }, destinationMapId: { type: DataTypes.STRING(40), allowNull: false, field: 'destination_map_id' }, destinationX: { type: DataTypes.INTEGER, allowNull: false, field: 'destination_x' }, destinationY: { type: DataTypes.INTEGER, allowNull: false, field: 'destination_y' }, requiredLevel: { type: DataTypes.INTEGER.UNSIGNED, defaultValue: 1, field: 'required_level' }, requiredFlag: { type: DataTypes.STRING(80), allowNull: true, field: 'required_flag' }, label: { type: DataTypes.STRING(80), defaultValue: 'Portal' } });
-const PlayerMap = sequelize.define('PlayerMap', { playerId: { type: DataTypes.INTEGER.UNSIGNED, primaryKey: true, field: 'player_id' }, mapId: { type: DataTypes.STRING(40), primaryKey: true, field: 'map_id' }, unlockedAt: { type: DataTypes.DATE, defaultValue: DataTypes.NOW, field: 'unlocked_at' } });
-const CreatureSpecies = sequelize.define('CreatureSpecies', { id: { type: DataTypes.INTEGER.UNSIGNED, primaryKey: true, autoIncrement: true }, name: { type: DataTypes.STRING(80), allowNull: false, unique: true }, type: { type: DataTypes.STRING(40), allowNull: false }, description: { type: DataTypes.TEXT }, baseHealth: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false }, baseAttack: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false }, baseDefense: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false }, image: { type: DataTypes.STRING(500) } });
-const PlayerCreature = sequelize.define('PlayerCreature', { id: { type: DataTypes.INTEGER.UNSIGNED, primaryKey: true, autoIncrement: true }, playerId: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, field: 'player_id' }, speciesId: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, field: 'species_id' }, nickname: { type: DataTypes.STRING(80) }, level: { type: DataTypes.INTEGER.UNSIGNED, defaultValue: 1 }, experience: { type: DataTypes.INTEGER.UNSIGNED, defaultValue: 0 }, health: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false }, maxHealth: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, field: 'max_health' }, attack: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false }, defense: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false }, inSquad: { type: DataTypes.BOOLEAN, defaultValue: false, field: 'in_squad' }, capturedAt: { type: DataTypes.DATE, defaultValue: DataTypes.NOW, field: 'captured_at' } });
-const Item = sequelize.define('Item', { id: { type: DataTypes.INTEGER.UNSIGNED, primaryKey: true, autoIncrement: true }, code: { type: DataTypes.STRING(40), allowNull: false, unique: true }, name: { type: DataTypes.STRING(80), allowNull: false }, description: { type: DataTypes.TEXT }, type: { type: DataTypes.ENUM('capture','healing','misc'), allowNull: false }, power: { type: DataTypes.INTEGER.UNSIGNED, defaultValue: 0 }, price: { type: DataTypes.INTEGER.UNSIGNED, defaultValue: 0 } });
-const Inventory = sequelize.define('Inventory', { id: { type: DataTypes.INTEGER.UNSIGNED, primaryKey: true, autoIncrement: true }, playerId: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, field: 'player_id' }, itemId: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, field: 'item_id' }, quantity: { type: DataTypes.INTEGER.UNSIGNED, defaultValue: 0 } }, { indexes: [{ unique: true, fields: ['player_id','item_id'] }] });
-const Encounter = sequelize.define('Encounter', { id: { type: DataTypes.INTEGER.UNSIGNED, primaryKey: true, autoIncrement: true }, playerId: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, field: 'player_id' }, mapId: { type: DataTypes.STRING(40), allowNull: false, field: 'map_id' }, speciesId: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, field: 'species_id' }, level: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false }, health: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false }, maxHealth: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, field: 'max_health' }, status: { type: DataTypes.ENUM('active','captured','defeated','escaped','expired'), defaultValue: 'active' }, expiresAt: { type: DataTypes.DATE, allowNull: false, field: 'expires_at' } });
-const Battle = sequelize.define('Battle', { id: { type: DataTypes.INTEGER.UNSIGNED, primaryKey: true, autoIncrement: true }, playerId: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, field: 'player_id' }, encounterId: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, field: 'encounter_id' }, playerCreatureId: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, field: 'player_creature_id' }, playerHealth: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, field: 'player_health' }, enemyHealth: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, field: 'enemy_health' }, turn: { type: DataTypes.ENUM('player','enemy','finished'), defaultValue: 'player' }, status: { type: DataTypes.ENUM('active','won','lost','escaped'), defaultValue: 'active' }, log: { type: DataTypes.JSON, defaultValue: [] } });
-const EventLog = sequelize.define('EventLog', { id: { type: DataTypes.BIGINT.UNSIGNED, primaryKey: true, autoIncrement: true }, playerId: { type: DataTypes.INTEGER.UNSIGNED, allowNull: false, field: 'player_id' }, type: { type: DataTypes.STRING(50), allowNull: false }, message: { type: DataTypes.STRING(500), allowNull: false }, data: { type: DataTypes.JSON, allowNull: true } });
-User.hasOne(Player, { foreignKey: 'userId', as: 'player' }); Player.belongsTo(User, { foreignKey: 'userId', as: 'user' });
-Player.belongsTo(GameMap, { foreignKey: 'currentMapId', as: 'currentMap' });
-GameMap.hasMany(Portal, { foreignKey: 'sourceMapId', as: 'portals' }); Portal.belongsTo(GameMap, { foreignKey: 'sourceMapId', as: 'sourceMap' }); Portal.belongsTo(GameMap, { foreignKey: 'destinationMapId', as: 'destinationMap' });
-Player.belongsToMany(GameMap, { through: PlayerMap, foreignKey: 'playerId', otherKey: 'mapId', as: 'unlockedMaps' }); GameMap.belongsToMany(Player, { through: PlayerMap, foreignKey: 'mapId', otherKey: 'playerId', as: 'unlockedBy' });
-CreatureSpecies.hasMany(PlayerCreature, { foreignKey: 'speciesId', as: 'instances' }); PlayerCreature.belongsTo(CreatureSpecies, { foreignKey: 'speciesId', as: 'species' });
-Player.hasMany(PlayerCreature, { foreignKey: 'playerId', as: 'creatures' }); PlayerCreature.belongsTo(Player, { foreignKey: 'playerId', as: 'player' });
-Player.hasMany(Inventory, { foreignKey: 'playerId', as: 'inventory' }); Inventory.belongsTo(Item, { foreignKey: 'itemId', as: 'item' });
-Player.hasMany(Encounter, { foreignKey: 'playerId', as: 'encounters' }); Encounter.belongsTo(CreatureSpecies, { foreignKey: 'speciesId', as: 'species' });
-Player.hasMany(Battle, { foreignKey: 'playerId', as: 'battles' }); Battle.belongsTo(Encounter, { foreignKey: 'encounterId', as: 'encounter' }); Battle.belongsTo(PlayerCreature, { foreignKey: 'playerCreatureId', as: 'playerCreature' });
-Player.hasMany(EventLog, { foreignKey: 'playerId', as: 'history' });
-module.exports = { sequelize, User, Player, GameMap, Portal, PlayerMap, CreatureSpecies, PlayerCreature, Item, Inventory, Encounter, Battle, EventLog };
+
+// Importar modelos
+const User = require('./user.model');
+const Player = require('./player.model');
+const GameMap = require('./gameMap.model');
+const Portal = require('./portal.model');
+const PlayerMap = require('./playerMap.model');
+const CreatureSpecies = require('./creatureSpecies.model');
+const PlayerCreature = require('./playerCreature.model');
+const Item = require('./item.model');
+const Inventory = require('./inventory.model');
+const Encounter = require('./encounter.model');
+const Battle = require('./battle.model');
+const EventLog = require('./eventLog.model');
+
+// Agrupar modelos
+const models = {
+    User,
+    Player,
+    GameMap,
+    Portal,
+    PlayerMap,
+    CreatureSpecies,
+    PlayerCreature,
+    Item,
+    Inventory,
+    Encounter,
+    Battle,
+    EventLog
+};
+
+// Registrar asociaciones
+require('./associations')(models);
+
+// Exportar modelos y conexión
+module.exports = {
+    sequelize,
+    ...models
+};
