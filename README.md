@@ -1,21 +1,3 @@
-# GameHub RPG Backend
-
-API REST para RPG web de exploración, captura y combate por turnos.
-
-## Requisitos
-- Node.js 18 o superior
-- MySQL 8 (o compatible)
-
-## Instalación
-1. Crea la base de datos: `CREATE DATABASE gamehub CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`
-2. Copia `.env.example` a `.env` y configura las credenciales y un `JWT_SECRET` seguro.
-3. Ejecuta `npm install`.
-4. Ejecuta `npm run db:migrate` para crear las tablas que no existan.
-5. Ejecuta `npm run db:seed` para cargar mapas, portales, criaturas y objetos iniciales.
-6. Ejecuta `npm run dev`.
-
-Swagger: http://localhost:3000/api-docs
-Health: http://localhost:3000/api/health
 
 ## Autenticación
 Registra un usuario con `POST /api/auth/register` y usa el token devuelto como `Authorization: Bearer TOKEN` en las rutas protegidas.
