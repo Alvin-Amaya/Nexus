@@ -1,4 +1,4 @@
-# Nexus RPG — Backend
+# Nexus — Backend
 
 API REST para un RPG web de exploración, captura y combate por turnos. Este entregable contiene únicamente el backend: Node.js, Express, Sequelize y MySQL.
 
@@ -16,19 +16,7 @@ API REST para un RPG web de exploración, captura y combate por turnos. Este ent
 CREATE DATABASE nexus_rpg CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 ```
 
-2. Copia `.env.example` a `.env` y configura la conexión. Genera un secreto JWT propio; en PowerShell puedes usar:
-
-```powershell
-[Convert]::ToBase64String((1..48 | ForEach-Object { Get-Random -Maximum 256 }))
-```
-
-En Git Bash/Linux/macOS:
-
-```bash
-openssl rand -base64 48
-```
-
-No compartas ni entregues el `.env` real.
+2. Copia `.env.example` a `.env` y configura la conexión. Genera un secreto JWT propio
 
 3. Instala dependencias y crea tablas/datos:
 
@@ -116,4 +104,4 @@ Todas las rutas están bajo `/api`.
 
 ## Pruebas
 
-Consulta `PRUEBAS_BACKEND.md` para la secuencia de verificación requisito por requisito, con rutas, cuerpos JSON y pruebas negativas de seguridad.
+Consulta `pruebas.md` para la secuencia de verificación requisito por requisito, con rutas, cuerpos JSON y pruebas negativas de seguridad.

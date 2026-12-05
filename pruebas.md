@@ -1,4 +1,4 @@
-# Plan de pruebas del backend — Nexus RPG
+# Plan de pruebas del backend — Nexus
 
 Este plan sigue el orden lógico del flujo de juego y cubre los requisitos del documento oficial ISC-305. Ejecuta las pruebas contra una base de datos de desarrollo, nunca contra datos que quieras conservar.
 
@@ -525,6 +525,3 @@ La condición de bandera debe dejar de bloquear el acceso (si el nivel y los dem
 - Abre `http://localhost:3004/api-docs`; verifica que se listan las operaciones de autenticación, jugador, mundo, exploración, encuentros, combate, criaturas, inventario y PokeAPI, con parámetros, cuerpos y seguridad JWT.
 - Revisa que `helmet`, CORS y rate limit estén activos. Para comprobar rate limit, supera 300 solicitudes en 15 minutos y espera HTTP 429.
 
-## 12. Criterio de aprobación
-
-Marca cada sección como aprobada solo después de comprobar tanto el caso válido como el caso negativo indicado. Las pruebas que requieren `UPDATE` SQL son fixtures controlados para reproducir estados (nivel alto, turno enemigo, encuentro expirado, salud baja o bandera); no son operaciones disponibles para el cliente ni deben hacerse en producción.
