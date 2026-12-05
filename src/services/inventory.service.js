@@ -10,10 +10,13 @@ const {
 
 const HttpError = require('../utils/http-error');
 const { Op, col } = require('sequelize');
+const SERVICE_MAPS = new Set(['map01', 'map06', 'map07', 'map08']);
+function requireServiceLocation(player, service) { if (!SERVICE_MAPS.has(player.currentMapId)) throw new HttpError(403, `${service} solo está disponible en localidades principales.`); }
 
 
 async function list(userId) {
     const p = await Player.findOne({ where: { userId } });
+    if (!p) throw new HttpError(404, 'Personaje no encontrado.');
 
     return Inventory.findAll({
         where: {
@@ -29,6 +32,7 @@ async function list(userId) {
 
 async function use(userId, code, creatureId) {
     const p = await Player.findOne({ where: { userId } });
+    if (!p) throw new HttpError(404, 'Personaje no encontrado.');
     const item = await Item.findOne({ where: { code } });
 
     if (!item) {
@@ -99,6 +103,7 @@ async function use(userId, code, creatureId) {
 
 async function squad(userId, creatureId, active) {
     const p = await Player.findOne({ where: { userId } });
+    if (!p) throw new HttpError(404, 'Personaje no encontrado.');
 
     const c = await PlayerCreature.findOne({
         where: {
@@ -137,6 +142,8 @@ async function squad(userId, creatureId, active) {
 
 async function healAll(userId) {
     const p = await Player.findOne({ where: { userId } });
+    if (!p) throw new HttpError(404, 'Personaje no encontrado.');
+    requireServiceLocation(p, 'La curación');
 
     p.health = p.maxHealth;
     await p.save();
@@ -164,6 +171,8 @@ async function healAll(userId) {
 
 async function shop(userId, code, quantity = 1) {
     const p = await Player.findOne({ where: { userId } });
+    if (!p) throw new HttpError(404, 'Personaje no encontrado.');
+    requireServiceLocation(p, 'La tienda');
     const item = await Item.findOne({ where: { code } });
 
     if (!item) {

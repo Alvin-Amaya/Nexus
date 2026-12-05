@@ -7,6 +7,7 @@ const {
 } = require('../models');
 
 const external = require('../services/external.service');
+const management = require('../services/creature-management.service');
 
 exports.creatures = asyncHandler(async (req, res) => {
     const data = await CreatureSpecies.findAll({
@@ -52,3 +53,5 @@ exports.externalCreature = asyncHandler(async (req, res) => {
         data
     });
 });
+exports.rename = asyncHandler(async (req, res) => { const data = await management.rename(req.user.id, req.params.id, req.body.nickname); res.json({ success: true, data }); });
+exports.release = asyncHandler(async (req, res) => { const data = await management.release(req.user.id, req.params.id); res.json({ success: true, data }); });

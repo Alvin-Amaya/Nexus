@@ -23,7 +23,7 @@ router.get(
 router.post(
     '/battles/:id/actions',
     [
-        body('action').isIn(['attack', 'defend']),
+        body('action').isIn(['attack', 'defend', 'flee']),
         validate
     ],
     battleController.battleAction

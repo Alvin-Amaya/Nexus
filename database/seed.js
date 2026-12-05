@@ -6,7 +6,9 @@ const {
     GameMap,
     Portal,
     CreatureSpecies,
-    Item
+    Item,
+    MapEventRule,
+    MapSpawnRule
 } = require('../src/models');
 
 
@@ -45,7 +47,10 @@ const maps = [
     ['map03', 'Bosque Antiguo', 'Un bosque de criaturas', 2],
     ['map04', 'Lago Esmeralda', 'Zona acuática', 3],
     ['map05', 'Cueva Rocosa', 'Una cueva de acceso restringido', 4],
-    ['map06', 'Pueblo Norte', 'Localidad avanzada', 5]
+    ['map06', 'Pueblo Norte', 'Localidad avanzada', 5],
+    ['map07', 'Aldea del Lago', 'Localidad junto al Lago Esmeralda', 5],
+    ['map08', 'Puerto Bruma', 'Localidad comercial del norte', 6],
+    ['map09', 'Ruta 02', 'Camino elevado hacia las regiones del norte', 6]
 ];
 
 
@@ -93,7 +98,13 @@ const portalDefs = [
     ['portal04_return', 'map05', 1, 5, 'map04', 2, 5, 3, 'Lago Esmeralda'],
 
     ['portal05', 'map05', 17, 5, 'map06', 1, 5, 5, 'Pueblo Norte'],
-    ['portal05_return', 'map06', 1, 5, 'map05', 2, 5, 4, 'Cueva Rocosa']
+    ['portal05_return', 'map06', 1, 5, 'map05', 2, 5, 4, 'Cueva Rocosa'],
+    ['portal06', 'map06', 17, 5, 'map07', 1, 5, 5, 'Aldea del Lago'],
+    ['portal06_return', 'map07', 1, 5, 'map06', 2, 5, 5, 'Pueblo Norte'],
+    ['portal07', 'map07', 17, 5, 'map08', 1, 5, 6, 'Puerto Bruma'],
+    ['portal07_return', 'map08', 1, 5, 'map07', 2, 5, 5, 'Aldea del Lago'],
+    ['portal08', 'map08', 17, 5, 'map09', 1, 5, 6, 'Ruta 02'],
+    ['portal08_return', 'map09', 1, 5, 'map08', 2, 5, 6, 'Puerto Bruma']
 ];
 
 
@@ -215,6 +226,37 @@ async function seedSpecies() {
 }
 
 
+async function seedExplorationRules() {
+    const eventRules = [
+        ['map01', 70, 20, 10], ['map02', 35, 15, 50], ['map03', 25, 15, 60],
+        ['map04', 30, 15, 55], ['map05', 20, 10, 70], ['map06', 35, 15, 50],
+        ['map07', 30, 20, 50], ['map08', 35, 15, 50], ['map09', 20, 10, 70]
+    ];
+    for (const [mapId, nothingWeight, itemWeight, creatureWeight] of eventRules) {
+        await MapEventRule.findOrCreate({ where: { mapId }, defaults: { nothingWeight, itemWeight, creatureWeight } });
+    }
+
+    const allSpecies = await CreatureSpecies.findAll();
+    const byName = Object.fromEntries(allSpecies.map(s => [s.name, s.id]));
+    const zoneSpecies = {
+        map01: [['Lumino', 50, false], ['Bramblet', 35, false], ['Solara', 5, true]],
+        map02: [['Bramblet', 35, false], ['Cindercub', 25, false], ['Voltkit', 25, false], ['Draklet', 2, true], ['Solara', 3, true]],
+        map03: [['Mossback', 30, false], ['Thornox', 25, false], ['Noctowl', 20, false], ['Shadewisp', 15, false], ['Draklet', 3, true]],
+        map04: [['Aquaff', 30, false], ['Frostfin', 25, false], ['Shellbit', 25, false], ['Aquarion', 4, true]],
+        map05: [['Pebblit', 25, false], ['Terrapup', 25, false], ['Emberox', 20, false], ['Glacieron', 15, false], ['Pyronix', 3, true]],
+        map06: [['Zephyra', 25, false], ['Solara', 25, false], ['Aquarion', 20, false], ['Draklet', 4, true]],
+        map07: [['Aquaff', 25, false], ['Frostfin', 20, false], ['Aquarion', 20, false], ['Glacieron', 4, true]],
+        map08: [['Voltkit', 25, false], ['Noctowl', 20, false], ['Zephyra', 20, false], ['Pyronix', 4, true]],
+        map09: [['Draklet', 25, false], ['Glacieron', 20, false], ['Pyronix', 15, false], ['Solara', 4, true]]
+    };
+    for (const [mapId, entries] of Object.entries(zoneSpecies)) {
+        for (const [name, weight, rare] of entries) {
+            await MapSpawnRule.findOrCreate({ where: { mapId, speciesId: byName[name] }, defaults: { weight, rare } });
+        }
+    }
+}
+
+
 async function seedItems() {
     for (const [code, name, description, type, power, price] of items) {
         await Item.findOrCreate({
@@ -238,6 +280,7 @@ async function seed() {
         await seedMaps();
         await seedPortals();
         await seedSpecies();
+        await seedExplorationRules();
         await seedItems();
 
         console.log('Datos iniciales cargados.');

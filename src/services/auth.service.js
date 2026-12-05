@@ -20,11 +20,11 @@ const database = require('../config/database');
 async function register({ email, password, name, skin }) {
   // Validar los datos obligatorios antes de iniciar el registro.
   if (!email || !password || !name) {
-    throw new HttpError(
-      400,
-      'Email, contraseña y nombre de jugador son obligatorios.'
+    throw new HttpError(400, 'Email, contraseña y nombre de jugador son obligatorios.'
     );
   }
+
+  if (skin !== undefined && (!/^[a-zA-Z0-9_-]{1,60}$/.test(String(skin)))) throw new HttpError(400, 'skin debe contener entre 1 y 60 caracteres alfanuméricos, guiones o guiones bajos.');
 
   if (password.length < 8) {
     throw new HttpError(
@@ -103,6 +103,7 @@ async function register({ email, password, name, skin }) {
       transaction: t
     });
 
+    if (!starter) throw new HttpError(503, 'No existe la criatura inicial Lumino. Ejecuta npm run db:seed.');
     if (starter) {
       await PlayerCreature.create(
         {
@@ -131,6 +132,7 @@ async function register({ email, password, name, skin }) {
       transaction: t
     });
 
+    if (!orb || !potion) throw new HttpError(503, 'Faltan objetos iniciales. Ejecuta npm run db:seed.');
     if (orb) {
       await Inventory.create(
         {

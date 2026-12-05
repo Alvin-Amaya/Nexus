@@ -14,6 +14,8 @@ const Inventory = require('./inventory.model');
 const Encounter = require('./encounter.model');
 const Battle = require('./battle.model');
 const EventLog = require('./eventLog.model');
+const MapEventRule = require('./mapEventRule.model');
+const MapSpawnRule = require('./mapSpawnRule.model');
 
 // Agrupar modelos
 const models = {
@@ -28,7 +30,9 @@ const models = {
     Inventory,
     Encounter,
     Battle,
-    EventLog
+    EventLog,
+    MapEventRule,
+    MapSpawnRule
 };
 
 // Registrar asociaciones

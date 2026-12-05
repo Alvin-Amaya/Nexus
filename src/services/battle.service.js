@@ -13,6 +13,7 @@ const HttpError = require('../utils/http-error');
 // Inicia un combate contra un encuentro activo.
 async function start(userId, encounterId, creatureId) {
     const player = await Player.findOne({ where: { userId } });
+    if (!player) throw new HttpError(404, 'Personaje no encontrado.');
 
     const encounter = await Encounter.findOne({
         where: {
@@ -28,13 +29,11 @@ async function start(userId, encounterId, creatureId) {
     if (!encounter) {
         throw new HttpError(404, 'Encuentro activo no encontrado.');
     }
+    if (encounter.expiresAt <= new Date()) { encounter.status = 'expired'; await encounter.save(); await Battle.update({ status: 'escaped', turn: 'finished' }, { where: { encounterId: encounter.id, status: 'active' } }); throw new HttpError(409, 'El encuentro ha expirado.'); }
 
     const creature = await PlayerCreature.findOne({
-        where: {
-            id: creatureId,
-            playerId: player.id,
-            inSquad: true
-        }
+        where: { id: creatureId, playerId: player.id, inSquad: true },
+        include: [{ model: CreatureSpecies, as: 'species' }]
     });
 
     if (!creature) {
@@ -101,6 +100,7 @@ function present(battle, encounter, creature) {
 // Procesa una acción del jugador y resuelve el turno del enemigo.
 async function act(userId, battleId, action = 'attack') {
     const player = await Player.findOne({ where: { userId } });
+    if (!player) throw new HttpError(404, 'Personaje no encontrado.');
 
     const battle = await Battle.findOne({
         where: {
@@ -136,12 +136,26 @@ async function act(userId, battleId, action = 'attack') {
         throw new HttpError(404, 'No se pudo recuperar el estado del combate.');
     }
 
-    if (action !== 'attack' && action !== 'defend') {
+    if (encounter.status !== 'active' || encounter.expiresAt <= new Date()) {
+        encounter.status = encounter.expiresAt <= new Date() ? 'expired' : encounter.status;
+        await encounter.save();
+        battle.status = 'escaped'; battle.turn = 'finished'; await battle.save();
+        throw new HttpError(409, 'El encuentro ya no está activo.');
+    }
+    if (battle.turn !== 'player') throw new HttpError(409, 'No es el turno del jugador.');
+    if (action !== 'attack' && action !== 'defend' && action !== 'flee') {
         throw new HttpError(400, 'Acción no válida.');
     }
 
     let log = [...battle.log];
     let damage = 0;
+
+    // Huir finaliza el combate sin ejecutar el turno enemigo.
+    if (action === 'flee') {
+        battle.status = 'escaped'; battle.turn = 'finished';
+        encounter.status = 'escaped';
+        log.push('Huiste del combate.');
+    }
 
     // Resuelve la acción elegida por el jugador.
     if (action === 'attack') {
@@ -155,12 +169,14 @@ async function act(userId, battleId, action = 'attack') {
         battle.enemyHealth = Math.max(0, battle.enemyHealth - damage);
 
         log.push(`${creature.species.name} causó ${damage} de daño.`);
-    } else {
+    } else if (action === 'defend') {
         log.push(`${creature.species.name} se preparó para defenderse.`);
     }
 
     // Si el enemigo llega a cero de salud, termina el combate con victoria.
-    if (battle.enemyHealth <= 0) {
+    if (action === 'flee') {
+        // El combate termina inmediatamente al huir.
+    } else if (battle.enemyHealth <= 0) {
         battle.status = 'won';
         battle.turn = 'finished';
 
@@ -200,7 +216,10 @@ async function act(userId, battleId, action = 'attack') {
 
         await player.save();
 
-        log.push('¡Victoria! Has ganado experiencia.');
+        const reward = 20 + encounter.level * 5;
+        player.money += reward;
+        await player.save();
+        log.push(`¡Victoria! Has ganado experiencia y ${reward} monedas.`);
     } else {
         // El daño recibido se reduce cuando el jugador eligió defenderse.
         const enemyDamage = Math.max(
@@ -248,9 +267,7 @@ async function act(userId, battleId, action = 'attack') {
         await EventLog.create({
             playerId: player.id,
             type: 'battle_finished',
-            message: battle.status === 'won'
-                ? 'Ganaste el combate.'
-                : 'Perdiste el combate.',
+            message: battle.status === 'won' ? 'Ganaste el combate.' : battle.status === 'escaped' ? 'Huiste del combate.' : 'Perdiste el combate.',
             data: {
                 battleId: battle.id,
                 status: battle.status
@@ -280,6 +297,7 @@ async function act(userId, battleId, action = 'attack') {
 // Recupera el combate activo del jugador, si existe.
 async function getActive(userId) {
     const player = await Player.findOne({ where: { userId } });
+    if (!player) throw new HttpError(404, 'Personaje no encontrado.');
 
     const battle = await Battle.findOne({
         where: {

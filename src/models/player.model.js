@@ -43,6 +43,11 @@ const Player = sequelize.define('Player', {
         type: DataTypes.INTEGER.UNSIGNED,
         defaultValue: 100
     },
+    progress: {
+        type: DataTypes.JSON,
+        allowNull: false,
+        defaultValue: {}
+    },
     currentMapId: {
         type: DataTypes.STRING(40),
         allowNull: false,

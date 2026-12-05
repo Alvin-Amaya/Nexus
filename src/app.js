@@ -6,10 +6,12 @@ const swaggerUi=require('swagger-ui-express');
 const swaggerSpec=require('./config/swagger');
 const routes=require('./routes');
 const {notFound,errorHandler}=require('./middlewares/error.middleware');
+const requestLogger=require('./middlewares/request-logger.middleware');
 
 const app=express();
 
 app.disable('x-powered-by');
+app.use(requestLogger);
 app.use(helmet({ contentSecurityPolicy: false }));
 app.use(cors({origin:process.env.FRONTEND_URL||'http://localhost:5173',
                 methods:['GET','POST','PUT','PATCH','DELETE','OPTIONS'],

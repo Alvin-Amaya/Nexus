@@ -3,7 +3,7 @@ const app = require('./src/app');
 const sequelize = require('./src/config/database');
 const PORT = Number(process.env.PORT) || 3000;
 
-if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32) {
+if (!process.env.JWT_SECRET || process.env.JWT_SECRET.length < 32 || /replace|reemplaza|cambia/i.test(process.env.JWT_SECRET)) {
   console.error('JWT_SECRET debe configurarse con al menos 32 caracteres en el archivo .env.');
   process.exit(1);
 }(

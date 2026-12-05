@@ -6,15 +6,15 @@ const {
   Inventory,
   Item,
   PlayerCreature,
-  EventLog
+  EventLog,
+  Battle
 } = require('../models');
 
 const HttpError = require('../utils/http-error');
 
 async function capture(userId, encounterId, code = 'capture_orb') {
-  const player = await Player.findOne({
-    where: { userId }
-  });
+  const player = await Player.findOne({ where: { userId } });
+  if (!player) throw new HttpError(404, 'Personaje no encontrado.');
 
   const encounter = await Encounter.findOne({
     where: {
@@ -44,6 +44,7 @@ async function capture(userId, encounterId, code = 'capture_orb') {
         : encounter.status;
 
     await encounter.save();
+    if (encounter.status === 'expired') await Battle.update({ status: 'escaped', turn: 'finished' }, { where: { encounterId: encounter.id, status: 'active' } });
 
     throw new HttpError(409, 'El encuentro ya no está activo.');
   }
@@ -114,6 +115,10 @@ async function capture(userId, encounterId, code = 'capture_orb') {
 
     encounter.status = 'captured';
     await encounter.save();
+    await Battle.update({ status: 'escaped', turn: 'finished' }, { where: { encounterId: encounter.id, status: 'active' } });
+
+    player.money += 5 + encounter.level;
+    await player.save();
 
     // Guardar el resultado de la captura en el historial del jugador.
     await EventLog.create({

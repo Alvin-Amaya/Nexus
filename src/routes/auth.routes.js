@@ -12,6 +12,7 @@ router.post(
         body('email').isEmail(),
         body('password').isLength({ min: 8 }),
         body('name').isLength({ min: 3, max: 40 }),
+        body('skin').optional().matches(/^[a-zA-Z0-9_-]{1,60}$/),
         validate
     ],
     authController.register

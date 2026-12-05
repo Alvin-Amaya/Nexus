@@ -12,7 +12,9 @@ module.exports = (models) => {
         Inventory,
         Encounter,
         Battle,
-        EventLog
+        EventLog,
+        MapEventRule,
+        MapSpawnRule
     } = models;
 
     // Usuarios y jugadores
@@ -121,6 +123,13 @@ module.exports = (models) => {
         foreignKey: 'playerCreatureId',
         as: 'playerCreature'
     });
+
+    GameMap.hasOne(MapEventRule, { foreignKey: 'mapId', as: 'eventRules' });
+    MapEventRule.belongsTo(GameMap, { foreignKey: 'mapId', as: 'map' });
+    GameMap.hasMany(MapSpawnRule, { foreignKey: 'mapId', as: 'spawnRules' });
+    MapSpawnRule.belongsTo(GameMap, { foreignKey: 'mapId', as: 'map' });
+    CreatureSpecies.hasMany(MapSpawnRule, { foreignKey: 'speciesId', as: 'spawnRules' });
+    MapSpawnRule.belongsTo(CreatureSpecies, { foreignKey: 'speciesId', as: 'species' });
 
     // Historial
     Player.hasMany(EventLog, {
