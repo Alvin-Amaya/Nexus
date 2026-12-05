@@ -46,7 +46,7 @@ const paths = {
 };
 module.exports = {
   openapi: '3.0.0',
-  info: { title: 'Nexus RPG Backend API', version: '1.1.0', description: 'API REST para exploración, captura, combate por turnos, inventario, progresión y persistencia.' },
+  info: { title: 'Nexus API', version: '1.1.0', description: 'API REST para exploración, captura, combate por turnos, inventario, progresión y persistencia.' },
   servers: [{ url: server }],
   components: { securitySchemes: { bearerAuth: { type: 'http', scheme: 'bearer', bearerFormat: 'JWT' } } },
   paths
