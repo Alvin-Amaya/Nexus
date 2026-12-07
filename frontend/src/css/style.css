@@ -1,0 +1,290 @@
+html,
+body {
+    background-color: #000;
+    color: #fff;
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    font-family: 'Press Start 2P', monospace;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+#root {
+    width: 100vw;
+    height: 100vh;
+    overflow: hidden;
+}
+
+#game-container {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    background-color: #000;
+    overflow: hidden;
+}
+
+canvas {
+    display: block;
+    image-rendering: pixelated;
+    width: 100%;
+    height: 100%;
+}
+
+#ui-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 20;
+}
+
+.nexus-hud {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    width: min(360px, calc(100vw - 190px));
+    min-width: 260px;
+    padding: 10px 12px;
+    box-sizing: border-box;
+    color: #fff;
+    background: rgba(16, 21, 18, 0.92);
+    border: 3px solid #fff;
+    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.65);
+    pointer-events: none;
+    font-size: 8px;
+    z-index: 24;
+}
+
+.nexus-hud-player { border-bottom: 2px solid #555; padding-bottom: 7px; }
+.nexus-hud-name { display: flex; justify-content: space-between; margin-bottom: 7px; color: #f7d51d; }
+.nexus-hud-name span { color: #fff; }
+.nexus-hud-health-line { display: flex; align-items: center; gap: 7px; }
+.nexus-hud-label { color: #ff5c5c; }
+.nexus-hud-health-line progress { flex: 1; height: 14px; margin: 0; }
+.nexus-hud-value { min-width: 48px; text-align: right; }
+.nexus-hud-xp { height: 4px; margin-top: 6px; background: #333; }
+.nexus-hud-xp span { display: block; width: 42%; height: 100%; background: #25a7ff; }
+.nexus-hud-stats, .nexus-hud-items { display: flex; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.nexus-hud-stats { color: #7ddcff; }
+.nexus-hud-items { color: #d2d2d2; }
+.nexus-hud-combat { margin-top: 8px; padding-top: 7px; border-top: 2px dashed #833; color: #ff7070; }
+
+.nexus-inventory-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.nexus-inventory-card { display: grid; grid-template-columns: 28px 1fr auto; gap: 6px; align-items: center; padding: 8px; background: #111; border: 2px solid #444; }
+.nexus-inventory-icon { color: #f7d51d; font-size: 15px; text-align: center; }
+.nexus-inventory-info { min-width: 0; }
+.nexus-inventory-info strong, .nexus-inventory-info span { display: block; }
+.nexus-inventory-info strong { font-size: 8px; }
+.nexus-inventory-info span { margin-top: 4px; color: #aaa; font-size: 6px; line-height: 1.5; }
+.nexus-inventory-count { grid-column: 2; color: #7ddcff; font-size: 8px; }
+.nexus-inventory-card .nes-btn { grid-column: 3; grid-row: 1 / span 2; font-size: 7px !important; padding: 7px 5px !important; }
+.nexus-inventory-note { margin-top: 10px; color: #888; font-size: 7px; }
+.nexus-modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 14px; }
+
+.nexus-menu-trigger {
+    pointer-events: auto;
+    font-size: 10px !important;
+    padding: 8px 12px !important;
+}
+
+.nexus-menu-trigger-wrap {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    z-index: 25;
+    pointer-events: auto;
+}
+
+.nexus-key-hint {
+    font-size: 7px;
+    color: rgba(255, 255, 255, 0.55);
+    text-align: right;
+    font-family: 'Press Start 2P', monospace;
+    letter-spacing: 1px;
+}
+
+/* Overlay oscuro y menu superpuesto estilo Pokemon */
+.nexus-pause-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.76);
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    padding: 24px;
+    pointer-events: auto;
+    z-index: 30;
+    animation: nexus-fadein 0.15s ease-out;
+}
+
+@keyframes nexus-fadein {
+    from { opacity: 0; transform: scale(0.97); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+.nexus-pause-overlay.is-centered {
+    justify-content: center;
+}
+
+.nexus-pokemon-menu {
+    width: 320px;
+    max-width: 100%;
+    background-color: #212529 !important;
+}
+
+.nexus-menu-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+}
+
+.nexus-menu-btn {
+    width: 100%;
+    text-align: left !important;
+    font-size: 10px !important;
+    display: flex !important;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.nexus-modal-panel {
+    width: 560px;
+    max-width: 100%;
+    min-height: 220px;
+    max-height: 82vh;
+    overflow-y: auto;
+    background-color: #212529 !important;
+}
+
+.nexus-panel-image {
+    width: 100%;
+    max-height: 140px;
+    object-fit: contain;
+    image-rendering: pixelated;
+    margin-bottom: 10px;
+    border: 3px solid #555;
+}
+
+.nexus-exit-stats {
+    background-color: #111;
+    border: 2px solid #555;
+    padding: 10px;
+    margin-bottom: 12px;
+}
+
+.nexus-exit-stats .nexus-stat-row {
+    font-size: 9px;
+    padding: 5px 0;
+    border-bottom: 1px dashed #333;
+}
+
+.nexus-exit-stats .nexus-stat-row:last-child {
+    border-bottom: none;
+}
+
+.nexus-tabs {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 12px;
+}
+
+.nexus-stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 9px;
+    margin-bottom: 6px;
+}
+
+.nexus-actions-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.nexus-actions-grid .nes-btn {
+    font-size: 9px !important;
+    padding: 8px 6px !important;
+}
+
+.nexus-log-box {
+    background-color: #111;
+    border: 2px solid #555;
+    padding: 8px;
+    margin-top: 10px;
+    min-height: 80px;
+    max-height: 110px;
+    overflow-y: auto;
+    font-size: 8px;
+}
+
+.nexus-log-entry {
+    margin-bottom: 5px;
+    color: #d3d3d3;
+}
+
+.nexus-item-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 0;
+    border-bottom: 2px dashed #444;
+    font-size: 9px;
+}
+
+.nexus-item-row:last-child {
+    border-bottom: none;
+}
+
+.nexus-title-screen-wrap {
+    width: 100vw;
+    height: 100vh;
+    background-color: #101512;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+    box-sizing: border-box;
+}
+
+.nexus-title-screen {
+    width: 100%;
+    max-width: 560px;
+    text-align: center;
+}
+
+.nexus-small-text {
+    font-size: 8px;
+}
+
+@media (max-width: 620px) {
+    .nexus-hud { width: calc(100vw - 28px); min-width: 0; top: 8px; left: 8px; padding: 8px; }
+    .nexus-menu-trigger-wrap { top: 105px; right: 8px; }
+    .nexus-inventory-grid { grid-template-columns: 1fr; }
+    .nexus-modal-panel { max-height: 76vh; }
+}
+
+/* --- Integración: recursos de criaturas e inventario dentro de la GUI existente --- */
+.nexus-item-img { image-rendering: pixelated; display: block; margin: 0 auto; }
+.nexus-creature-sprite { display: inline-block; image-rendering: pixelated; background-repeat: no-repeat; vertical-align: middle; }
+.nexus-dex-entry { display: flex; align-items: center; gap: 8px; }
+.nexus-tabs.is-wrap { flex-wrap: wrap; }
+.nexus-tabs.is-wrap .nes-btn { font-size: 7px !important; padding: 6px 6px !important; }
+.nexus-row-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.nexus-row-actions .nes-btn { font-size: 7px !important; padding: 5px 6px !important; }
+.nexus-inventory-card .nexus-row-actions { grid-column: 3; grid-row: 1 / span 2; flex-direction: column; }
+.nexus-enemy-box { display: flex; align-items: center; gap: 10px; background: #111; border: 2px solid #833; padding: 8px; margin-top: 8px; }
+.nexus-enemy-box progress { height: 12px; margin: 4px 0 0; }
+.nexus-login-form { text-align: left; }
+.nexus-login-form .nes-field { margin-bottom: 12px; }
+.nexus-login-form label { font-size: 8px; }
+.nexus-login-form .nes-input, .nexus-login-form .nes-select select { font-size: 9px; }
