@@ -1,0 +1,10 @@
+{
+  "start": "santuario",
+  "maps": {
+    "santuario": "./santuario.json",
+    "bosque": "./bosque.json",
+    "pueblo": "./pueblo.json",
+    "desierto": "./desierto.json",
+    "hielo": "./hielo.json"
+  }
+}

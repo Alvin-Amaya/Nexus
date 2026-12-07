@@ -1,0 +1,47 @@
+{
+  "id": "zenits_arenas",
+  "sheet": "../sprites/zenits_arenas.png",
+  "frameWidth": 18,
+  "frameHeight": 22,
+  "scale": 2,
+  "worldWidth": 36,
+  "worldHeight": 44,
+  "directions": {
+    "down": 0,
+    "left": 1,
+    "right": 2,
+    "up": 3
+  },
+  "actRow": 4,
+  "animations": {
+    "walk": {
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 7,
+      "loop": true
+    },
+    "idle": {
+      "frames": [
+        0,
+        1
+      ],
+      "fps": 2,
+      "loop": true
+    },
+    "act": {
+      "row": 4,
+      "frames": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "fps": 8,
+      "loop": true
+    }
+  }
+}

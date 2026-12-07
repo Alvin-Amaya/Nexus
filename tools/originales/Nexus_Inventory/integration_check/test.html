@@ -1,0 +1,19 @@
+<!DOCTYPE html><html><body><canvas id="gameCanvas" width="640" height="480"></canvas>
+<script type="module">
+// Página de prueba: arranca el motor REAL de Nexus + criaturas reales + este inventario (instalado con installInventory).
+import { GameEngine, Player, Stage } from './gameEngine/gameEngine.js';
+import { mapLoader } from './gameEngine/mapLoader.js';
+import { installInventory } from './inventory/src/integration/installInventory.js';
+import { spawnCreature, CreatureBase } from './creatures/index.js';
+import { Status } from './creatures/Effects.js';
+try {
+  const gameState = { player: new Player(0, 0) };
+  const engine = new GameEngine('gameCanvas');
+  const manifest = await mapLoader.loadManifest(), name = manifest.start, mapData = await mapLoader.loadMap(name);
+  const stage = new Stage(mapData); engine.addStage(name, stage); stage.load(gameState); engine.changeStage(name); engine.start();
+  const inv = installInventory({ engine, stages: [stage], player: gameState.player, creatureEvents: CreatureBase.events, starter: false,
+      eventHandlers: { 'return-home': () => { window.homeCalled = true; } } });
+  window.T = { engine, stage, player: gameState.player, inv, spawnCreature, CreatureBase, Status, map: name };
+  window.ready = true;
+} catch (e) { window.initError = String(e.stack || e); }
+</script></body></html>
