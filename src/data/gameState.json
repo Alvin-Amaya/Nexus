@@ -1,0 +1,14 @@
+{
+    "player": {
+        "name": "Player1",
+        "level": 1,
+        "health": 100,
+        "skin": "hero0",
+        "items": [],
+        "squad": []
+    },
+    "currentMap": {
+        "name": "map01",
+        "url": "http://localhost:5173/src/data/map01.json"
+    }
+}
